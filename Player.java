@@ -17,9 +17,15 @@ public class Player {
   
   
   private boolean hiding = false;
-  
+  private int itemequipped = 0;
   private Collisions moving = new Collisions(0,0,1,1);
   
+  public int getItem(){
+    return itemequipped;
+  }
+  public void replaceItem(int a){
+    itemequipped = a;
+  }
   
   public Player(int a, int b, int c, int d) {
     x = a;
@@ -28,6 +34,10 @@ public class Player {
     height = d;
     forceX = 0;
     forceY = 0;
+  }
+
+  public void increaseSpeed(int a){
+    speedcap += a;
   }
   
   public Rectangle getRect(){

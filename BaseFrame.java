@@ -89,7 +89,6 @@ class BaseFrame extends JFrame implements KeyListener, ActionListener, MouseMoti
     catch(IllegalComponentStateException ex ){
       mx = e.getX();
       my = e.getY();
-      //System.out.println()
     }
   }   
   

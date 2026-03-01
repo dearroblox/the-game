@@ -19,6 +19,9 @@ public class Collisions {
   private int tickSpeed;
   private boolean goingforwards = false;
   
+  public boolean ismoving(){
+    return moving;
+  }
   public int getX(){
     return x;
   }
@@ -125,21 +128,5 @@ public class Collisions {
   public void draw(Graphics g){
     g.setColor(new Color(100,0,0));
     g.fillRect(x, y, width, height);
-  }
-  public void draw(Graphics g, ArrayList<Image> draw){
-    if (container){
-      if (containing == 0){
-        g.drawImage(draw.get(2), x,y,null);
-      }
-      if (containing == -1){
-        g.drawImage(draw.get(1), x,y,null);
-      }
-      if (containing == -2){
-        g.drawImage(draw.get(0), x,y,null);
-      }
-      else {
-        g.drawImage(draw.get(3), x,y,null);
-      }
-    }
   }
 }
