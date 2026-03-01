@@ -20,13 +20,13 @@ class Display extends BaseFrame{
 
   private Image[] doritos = {loadImage("Idle_lays.png"),loadImage("walking_lays_1.png"),loadImage("walking_lays_2.png")};
   private int doritoswalkcylce = 0;
-  
+  private Sound hitsound = new Sound("hitsound.wav");
 
   private ArrayList<Player> player = new ArrayList<Player>();
   private ArrayList<Entity> entities = new ArrayList<Entity>();
   
   
-
+  private int timeuntilnextitem = 0;
   
   private ArrayList<Integer> inventory = new ArrayList<Integer>();
   Font fnt = new Font("Comic Sans MS", Font.BOLD, 24);
@@ -121,12 +121,12 @@ class Display extends BaseFrame{
       level.add(new Collisions(0,900,1600,100));
       
       nextdrawer.add(new Collisions(600,825-15,90,90));
-      nextdrawer.get(0).drawer(randint(-1,5));
+      nextdrawer.get(0).drawer(randint(-1,6));
       
       nextcloset.add(new Collisions(750,900-150,75,150));
       
       nextdrawer.add(new Collisions(900,825-15,90,90));
-      nextdrawer.get(1).drawer(randint(-1,5));  
+      nextdrawer.get(1).drawer(randint(-1,6));  
       
       nextbackground = loadImage("background_0.png");
     
@@ -138,12 +138,12 @@ class Display extends BaseFrame{
       level.add(new Collisions(0,900,1600,100));
       
       nextdrawer.add(new Collisions(800,825-15,90,90));
-      nextdrawer.get(0).drawer(randint(-1,5));
+      nextdrawer.get(0).drawer(randint(-1,6));
       
       nextcloset.add(new Collisions(240,900-150,75,150));
       
       nextdrawer.add(new Collisions(900,825-15,90,90));
-      nextdrawer.get(1).drawer(randint(-1,5));  
+      nextdrawer.get(1).drawer(randint(-1,6));  
       
       nextbackground = loadImage("background_0.png");
     
@@ -158,10 +158,10 @@ class Display extends BaseFrame{
       level.add(new Collisions(650,900,950,100));
       
       nextdrawer.add(new Collisions(100,810,90,90));
-      nextdrawer.get(0).drawer(randint(-1,5));
+      nextdrawer.get(0).drawer(randint(-1,6));
       
       nextdrawer.add(new Collisions(1200,810,90,90));
-      nextdrawer.get(1).drawer(randint(-1,5));
+      nextdrawer.get(1).drawer(randint(-1,6));
       
       nextcloset.add(new Collisions(800,900-150,75,150));
       
@@ -183,7 +183,7 @@ class Display extends BaseFrame{
       
       
       nextdrawer.add(new Collisions(600,810,75,75));
-      nextdrawer.get(0).drawer(randint(-1,4));
+      nextdrawer.get(0).drawer(randint(-1,6));
       
       nextcloset.add(new Collisions(1300,900-150,75,150));
     
@@ -308,6 +308,7 @@ class Display extends BaseFrame{
 
   @Override
   public void move(){
+    timeuntilnextitem -= 1;
     if (screen.equals("game")){
       player.get(0).move(movingLeft, movingRight, jumping);
       player.get(1).move(movingLeft2, movingRight2, jumping2);
@@ -324,10 +325,12 @@ class Display extends BaseFrame{
       }
       if (player.get(1).getY() > 1050){
         player.get(1).setHealth(player.get(1).getHealth()-50);
+        hitsound.play();
         respawn(1);
       }
       if (player.get(0).getY() > 1050){
         player.get(0).setHealth(player.get(0).getHealth()-50);
+        hitsound.play();
         respawn(0);
       }
       
@@ -392,9 +395,16 @@ class Display extends BaseFrame{
         e.move();
         for (Player p : player){
           if (e.collides(p.getRect()) && !p.hiding()){
-            p.setHealth(p.getHealth()-250);
-            p.setX(-250);
-            p.setY(-500);
+            if (p.getItem() == 5){
+              e.setWidth(6000);
+              p.replaceItem(0);
+              Sound gunshot = new Sound("gunshot.wav");
+              gunshot.play();
+            } else {
+              p.setHealth(p.getHealth()-250);
+              p.setX(-250);
+              p.setY(-500);
+            }
           }
         }
       }
@@ -424,178 +434,179 @@ class Display extends BaseFrame{
   }
   @Override
   public void draw(Graphics g){
-    
-    
-    g.drawImage(background,0,0,1600,1000,this);
-    //draws walls and blocks TBR
-    if (collisions != null){
-      for (Collisions rectangles: collisions){
-        if (rectangles.ismoving()){
-          g.drawImage(movingblock,rectangles.getX(),rectangles.getY(),rectangles.getWidth(),rectangles.getHeight(),null);
-        }
-      }
-    }
-    //Draws drawers
-    if (drawer != null){
-      for (Collisions rectangles: drawer){
-        int iteminside = rectangles.getCont();
-        int xpos = rectangles.getX();
-        int ypos = rectangles.getY();
-        
-        
-      
-        if (iteminside == -1){
-          g.drawImage(drawers.get(0),xpos,ypos,null);
-        }
-        else if (iteminside == -2){
-          g.drawImage(drawers.get(1),xpos,ypos,null);
-        }
-        else if (iteminside == 0){
-          g.drawImage(drawers.get(3),xpos,ypos,null);
-        } else {
-          g.drawImage(drawers.get(2), xpos, ypos, null);
-        }
-        
-      }
-    }
-    //Draws Closets
-    if (closet != null){
-      for (Collisions rectangles: closet){
-        rectangles.draw(g, new Color(250,175,100));
-        g.drawImage(loadImage("safe_locker.png"),rectangles.getX(),rectangles.getY(),rectangles.getWidth(),rectangles.getHeight(),null);
-      }
-    }
-    //Draws exit
-    exit.draw(g, new Color(100,100,100));
-    
-    int index = 0;
-    g.setColor(new Color(0,100,255,35));
-    g.fillRect(0,0,1600,1000);
-    
-    Rectangle flashlighthitbox = new Rectangle(0,0,0,0);
-
-    for (Player p : player){
-      Image[] assetset = null;
-      int walkcycleindex = 0;
-      if (index == 0){
-        assetset = lays;
-        walkcycleindex = layswalkcylce;
-      } else {
-        assetset = doritos;
-        walkcycleindex = doritoswalkcylce;
-      }
-
-      if (p.hiding() == false){
-        if (walkcycleindex > 0){
-          int frameIndex = 0;
-
-          if ((walkcycleindex)%20 > 10){
-            frameIndex = 0;
-          } else {
-            frameIndex = 1;
+    if (screen.equals("game")){
+      g.drawImage(background,0,0,1600,1000,this);
+      //draws walls and blocks TBR
+      if (collisions != null){
+        for (Collisions rectangles: collisions){
+          if (rectangles.ismoving()){
+            g.drawImage(movingblock,rectangles.getX(),rectangles.getY(),rectangles.getWidth(),rectangles.getHeight(),null);
           }
-          g.drawImage(assetset[frameIndex+1], p.getX(), p.getY(), 50, 125, this);
-        }
-        else {
-          g.drawImage(assetset[0],p.getX(),p.getY(),50,125,this);
         }
       }
-      
-
-      index++;
-
-
-      if (p.getItem() != 0){
-        int helditem = p.getItem();
-        g.drawImage(items[helditem],p.getX()+p.getWidth(),p.getY()+50,50,40,null);
+      //Draws drawers
+      if (drawer != null){
+        for (Collisions rectangles: drawer){
+          int iteminside = rectangles.getCont();
+          int xpos = rectangles.getX();
+          int ypos = rectangles.getY();
+          
+          
         
-        if (p.getItem() == 4){
-          flashlighthitbox = new Rectangle(p.getX(),p.getY(),400,150);
+          if (iteminside == -1){
+            g.drawImage(drawers.get(0),xpos,ypos,null);
+          }
+          else if (iteminside == -2){
+            g.drawImage(drawers.get(1),xpos,ypos,null);
+          }
+          else if (iteminside == 0){
+            g.drawImage(drawers.get(3),xpos,ypos,null);
+          } else {
+            g.drawImage(drawers.get(2), xpos, ypos, null);
+          }
+          
         }
       }
-      if (showtimothy>1){
-        g.drawImage(loadImage("TIMOTHY.png"),0,0,null);
+      //Draws Closets
+      if (closet != null){
+        for (Collisions rectangles: closet){
+          rectangles.draw(g, new Color(250,175,100));
+          g.drawImage(loadImage("safe_locker.png"),rectangles.getX(),rectangles.getY(),rectangles.getWidth(),rectangles.getHeight(),null);
+        }
       }
+      //Draws exit
+      exit.draw(g, new Color(100,100,100));
+      
+      int index = 0;
+      g.setColor(new Color(0,100,255,35));
+      g.fillRect(0,0,1600,1000);
+      
+      Rectangle flashlighthitbox = new Rectangle(0,0,0,0);
 
-    }
-    
-    for (Entity e : entities){
-      if (e.getType() == 0){
-        e.draw(g,entityeffects.get(0),entitiesisplay.get(0));
-        if (e.getWidth() < 75){
-          g.drawImage(loadImage("static.png"),0,0,null);
+      for (Player p : player){
+        Image[] assetset = null;
+        int walkcycleindex = 0;
+        if (index == 0){
+          assetset = lays;
+          walkcycleindex = layswalkcylce;
+        } else {
+          assetset = doritos;
+          walkcycleindex = doritoswalkcylce;
         }
-        if ( e.getWidth() > 150 && e.getWidth() < 200){
-          g.drawImage(loadImage("static.png"),0,0,null);
+
+        if (p.hiding() == false){
+          if (walkcycleindex > 0){
+            int frameIndex = 0;
+
+            if ((walkcycleindex)%20 > 10){
+              frameIndex = 0;
+            } else {
+              frameIndex = 1;
+            }
+            g.drawImage(assetset[frameIndex+1], p.getX(), p.getY(), 50, 125, this);
+          }
+          else {
+            g.drawImage(assetset[0],p.getX(),p.getY(),50,125,this);
+          }
         }
-        if ( e.getWidth() > 225 && e.getWidth() < 250){
-          g.drawImage(loadImage("static.png"),0,0,null);
+        
+
+        index++;
+
+
+        if (p.getItem() != 0){
+          int helditem = p.getItem();
+          g.drawImage(items[helditem],p.getX()+p.getWidth(),p.getY()+50,50,40,null);
+          
+          if (p.getItem() == 4){
+            flashlighthitbox = new Rectangle(p.getX(),p.getY(),400,150);
+          }
         }
-        g.fillOval(e.getX(), e.getY(), 200, 200);
-        g.drawImage(loadImage("angler.png"),e.getX()+getWidth(),800,200,200,null);
+        if (showtimothy>1){
+          g.drawImage(loadImage("TIMOTHY.png"),0,0,null);
+        }
+
       }
       
-    }
-    
-
-    index = 0;
-    for (Integer i : inventory){
+      for (Entity e : entities){
+        if (e.getType() == 0){
+          e.draw(g,entityeffects.get(0),entitiesisplay.get(0));
+          if (e.getWidth() < 75){
+            g.drawImage(loadImage("static.png"),0,0,null);
+          }
+          if ( e.getWidth() > 150 && e.getWidth() < 200){
+            g.drawImage(loadImage("static.png"),0,0,null);
+          }
+          if ( e.getWidth() > 225 && e.getWidth() < 250){
+            g.drawImage(loadImage("static.png"),0,0,null);
+          }
+          g.fillOval(e.getX(), e.getY(), 200, 200);
+          g.drawImage(loadImage("angler.png"),e.getX()+getWidth(),800,200,200,null);
+        }
+        
+      }
       
-      int inventorysize = inventory.size();
-      
-      g.setColor(new Color(0,0,0));
-      g.fillRect(500-inventorysize*75+index*75,50,75,75);
 
-
-      g.drawImage(items[i],500-inventorysize*75+index*75,50,75,75,null);
-
-      
-
-      index++;
-
-      
-    }
-    
-
-    index = 0;
-    //Healthbar
-    for (Player p : player){
-      if (p.getHealth() >= 0 && p.getHealth() <= 255){
+      index = 0;
+      for (Integer i : inventory){
+        
+        int inventorysize = inventory.size();
+        
         g.setColor(new Color(0,0,0));
-        g.fillRect(1200,50+index*100,255,50);
-        
-        g.setColor(new Color(255-p.getHealth(),p.getHealth(),0));
-        
-        g.fillRect(1200,50+index*100,p.getHealth(),50);
+        g.fillRect(500-inventorysize*75+index*75,50,75,75);
+
+
+        g.drawImage(items[i],500-inventorysize*75+index*75,50,75,75,null);
+
         
 
+        index++;
+
+        
       }
-      index++;
-    }
-    for (Darkpixel i : dark){
-      if (!i.collides(flashlighthitbox)){
-        i.draw(g);
+      
+
+      index = 0;
+      //Healthbar
+      for (Player p : player){
+        if (p.getHealth() >= 0 && p.getHealth() <= 255){
+          g.setColor(new Color(0,0,0));
+          g.fillRect(1200,50+index*100,255,50);
+          
+          g.setColor(new Color(255-p.getHealth(),p.getHealth(),0));
+          
+          g.fillRect(1200,50+index*100,p.getHealth(),50);
+          
+
+        }
+        index++;
       }
-    }
-    //Above screen elements
-    fnt = new Font("Comic Sans MS", Font.BOLD, 24);
-    g.setColor(new Color(255,255,255));
-    g.setFont(fnt);
-    g.drawString(""+money, 100, 50);
-    g.drawImage(coin,0,25,50,50,null);
+      for (Darkpixel i : dark){
+        if (!i.collides(flashlighthitbox)){
+          i.draw(g);
+        }
+      }
+      //Above screen elements
+      fnt = new Font("Comic Sans MS", Font.BOLD, 24);
+      g.setColor(new Color(255,255,255));
+      g.setFont(fnt);
+      g.drawString(""+money, 100, 50);
+      g.drawImage(coin,0,25,50,50,null);
 
 
-    if (showI){
-      g.drawImage(keys[1],showIx,showIy,40,40,this);
-    }
-    if (levelno == 0){
-      g.drawImage(instructions, 50,600,this);
-    }
-    if (showE){
+      if (showI){
+        g.drawImage(keys[1],showIx,showIy,40,40,this);
+      }
+      if (levelno == 0){
+        g.drawImage(instructions, 50,600,this);
+      }
+      if (showE){
       g.drawImage(keys[0],showEx,showEy,40,40,this);
     }
+    }
+    if (screen.equals("menu")){
 
-    
+    }
   }
   
   
@@ -629,6 +640,7 @@ class Display extends BaseFrame{
               if (itemrecieved==-1){
                 player.get(0).setHealth(playerhealth-20);
                 i.drawer(-2);
+                hitsound.play();
                 showtimothy = 60;
               }
               if (itemrecieved == -2){
@@ -666,6 +678,7 @@ class Display extends BaseFrame{
               }
               if (itemrecieved==-1){
                 player.get(1).setHealth(playerhealth-20);
+                hitsound.play();
                 showtimothy = 60;
                 i.drawer(-2);
               }
@@ -691,13 +704,15 @@ class Display extends BaseFrame{
         Rectangle inventoryslot = new Rectangle(500-inventorysize*75+index*75,50,75,75);
 
         if (inventoryslot.intersects(new Rectangle(mx,my,1,1))){
-          if (mb == 1 && c == 'e'){
+          if (mb == 1 && c == 'e' && timeuntilnextitem < 0){
             player.get(0).replaceItem(i);
             inventory.remove(i);
+            timeuntilnextitem = 100;
           }
-          else if (mb == 1 && c == 'i'){
+          else if (mb == 1 && c == 'i' && timeuntilnextitem < 0){
             player.get(1).replaceItem(i);
             inventory.remove(i);
+            timeuntilnextitem = 100;
           }
         }
         

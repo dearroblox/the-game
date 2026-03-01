@@ -53,6 +53,9 @@ public class Entity{
   public int getY(){
     return y;
   }
+  public void setX(int a){
+    x = a;
+  }
   
   public void draw(Graphics g, Image effect, Image entityimage){
     if (entitytype == 0){
